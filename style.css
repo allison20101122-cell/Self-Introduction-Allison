@@ -1,46 +1,273 @@
 /* 風格 B：手帳貼紙（米色紙、螢光筆、拍立得照片） */
-:root { --paper:#fbf4e4; --ink:#3b3226; --muted:#8a7d6b; --hl:#ffd966; }
+
+:root {
+  --paper:#fbf4e4;
+  --ink:#3b3226;
+  --muted:#8a7d6b;
+  --hl:#ffd966;
+}
+
 html[data-theme="blue"]   { --hl:#a8d8ff; }
 html[data-theme="green"]  { --hl:#b8e6b0; }
 html[data-theme="orange"] { --hl:#ffd27a; }
 html[data-theme="pink"]   { --hl:#ffc2d9; }
 
-* { box-sizing:border-box; }
-body { margin:0; color:var(--ink); line-height:1.85; font-size:17px;
+* {
+  box-sizing:border-box;
+}
+
+body {
+  margin:0;
+  color:var(--ink);
+  line-height:1.85;
+  font-size:17px;
   background-color:var(--paper);
-  background-image:radial-gradient(#e3d6b8 1.2px, transparent 1.2px); background-size:22px 22px;
-  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; }
-h1,h2,p,ul,figure { margin:0; padding:0; }
-img { display:block; max-width:100%; }
-a { color:var(--ink); text-decoration-thickness:2px; text-underline-offset:3px; }
-mark { background:linear-gradient(transparent 55%, var(--hl) 55%); color:inherit; padding:0 4px; }
+  background-image:radial-gradient(#e3d6b8 1.2px, transparent 1.2px);
+  background-size:22px 22px;
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}
 
-.page { max-width:640px; margin:0 auto; padding:44px 20px 60px; }
-.hero { display:flex; align-items:center; gap:24px; margin-bottom:36px; }
-.hero h1 { font-size:clamp(34px,8vw,48px); line-height:1.2; }
-.tagline { margin-top:8px; color:var(--muted); }
+h1,h2,p,ul,figure {
+  margin:0;
+  padding:0;
+}
 
-.polaroid { position:relative; background:#fff; padding:10px 10px 12px; box-shadow:0 6px 16px rgba(80,60,20,.18);
-  transform:rotate(-3deg); flex:none; width:150px; }
-.polaroid img { width:100%; aspect-ratio:1; object-fit:cover; }
-.polaroid.wide { width:100%; margin-top:20px; transform:rotate(1.5deg); }
-.polaroid.wide img { aspect-ratio:auto; height:auto; }
-.polaroid figcaption { margin-top:10px; text-align:center; font-size:14px; color:var(--muted); }
-.tape { position:absolute; top:-12px; left:50%; width:78px; height:24px; transform:translateX(-50%) rotate(3deg);
-  background:rgba(255,217,102,.7); }
+img {
+  display:block;
+  max-width:100%;
+}
 
-.note { background:#fffdf7; padding:22px 24px; margin-bottom:26px; border-radius:6px;
-  box-shadow:0 3px 10px rgba(80,60,20,.12); border-left:6px solid var(--hl); }
-.n1 { transform:rotate(-.6deg); } .n2 { transform:rotate(.5deg); } .n3 { transform:rotate(-.4deg); }
-.note h2 { font-size:22px; margin-bottom:10px; }
-.note ul { padding-left:1.2em; }
-.note li { margin-bottom:6px; }
+a {
+  color:var(--ink);
+  text-decoration-thickness:2px;
+  text-underline-offset:3px;
+}
 
-.foot { margin-top:34px; text-align:center; font-size:14px; color:var(--muted); }
-.themes { margin-top:8px; display:flex; justify-content:center; align-items:center; gap:8px; }
-.themes button { width:24px; height:24px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px #c9bb9b; cursor:pointer; padding:0; }
-.themes button.on { box-shadow:0 0 0 2px var(--ink); }
-.themes [data-theme="blue"]{background:#a8d8ff} .themes [data-theme="green"]{background:#b8e6b0}
-.themes [data-theme="orange"]{background:#ffd27a} .themes [data-theme="pink"]{background:#ffc2d9}
+mark {
+  background:linear-gradient(transparent 55%, var(--hl) 55%);
+  color:inherit;
+  padding:0 4px;
+}
 
-@media (max-width:520px){ .hero { flex-direction:column; text-align:center; } .polaroid { width:170px; } }
+/* 網頁主要範圍 */
+.page {
+  max-width:640px;
+  margin:0 auto;
+  padding:24px 20px 60px;
+}
+
+/* ---------- 上方導覽列 ---------- */
+
+.navbar {
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:36px;
+  padding:12px;
+  background:#fffdf7;
+  border-radius:10px;
+  box-shadow:0 3px 10px rgba(80,60,20,.12);
+}
+
+.nav-btn {
+  border:none;
+  background:transparent;
+  color:var(--muted);
+  font-size:16px;
+  font-family:inherit;
+  padding:8px 14px;
+  border-radius:6px;
+  cursor:pointer;
+  transition:background .2s, color .2s;
+}
+
+.nav-btn:hover {
+  background:var(--paper);
+  color:var(--ink);
+}
+
+/* 目前選取的導覽按鈕 */
+.nav-btn.active {
+  background:var(--hl);
+  color:var(--ink);
+  font-weight:bold;
+}
+
+/* ---------- 畫面切換 ---------- */
+
+/* 預設隱藏所有畫面 */
+.screen {
+  display:none;
+}
+
+/* 顯示目前選取的畫面 */
+.screen.active {
+  display:block;
+  animation:fadeIn .3s ease;
+}
+
+/* 切換時的淡入效果 */
+@keyframes fadeIn {
+  from {
+    opacity:0;
+    transform:translateY(8px);
+  }
+
+  to {
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+/* ---------- 首頁照片區 ---------- */
+
+.hero {
+  display:flex;
+  align-items:center;
+  gap:24px;
+  margin-bottom:36px;
+}
+
+.hero h1 {
+  font-size:clamp(34px,8vw,48px);
+  line-height:1.2;
+}
+
+.tagline {
+  margin-top:8px;
+  color:var(--muted);
+}
+
+/* ---------- 拍立得照片 ---------- */
+
+.polaroid {
+  position:relative;
+  background:#fff;
+  padding:10px 10px 12px;
+  box-shadow:0 6px 16px rgba(80,60,20,.18);
+  transform:rotate(-3deg);
+  flex:none;
+  width:150px;
+}
+
+.polaroid img {
+  width:100%;
+  aspect-ratio:1;
+  object-fit:cover;
+}
+
+.polaroid.wide {
+  width:100%;
+  margin-top:20px;
+  transform:rotate(1.5deg);
+}
+
+.polaroid.wide img {
+  aspect-ratio:auto;
+  height:auto;
+}
+
+.polaroid figcaption {
+  margin-top:10px;
+  text-align:center;
+  font-size:14px;
+  color:var(--muted);
+}
+
+/* 照片上的膠帶 */
+.tape {
+  position:absolute;
+  top:-12px;
+  left:50%;
+  width:78px;
+  height:24px;
+  transform:translateX(-50%) rotate(3deg);
+  background:rgba(255,217,102,.7);
+}
+
+/* ---------- 白色資訊卡片 ---------- */
+
+.note {
+  background:#fffdf7;
+  padding:22px 24px;
+  margin-bottom:26px;
+  border-radius:6px;
+  box-shadow:0 3px 10px rgba(80,60,20,.12);
+  border-left:6px solid var(--hl);
+}
+
+.n1 { transform:rotate(-.6deg); }
+.n2 { transform:rotate(.5deg); }
+.n3 { transform:rotate(-.4deg); }
+
+.note h2 {
+  font-size:22px;
+  margin-bottom:10px;
+}
+
+.note ul {
+  padding-left:1.2em;
+}
+
+.note li {
+  margin-bottom:6px;
+}
+
+/* ---------- 頁尾 ---------- */
+
+.foot {
+  margin-top:34px;
+  text-align:center;
+  font-size:14px;
+  color:var(--muted);
+}
+
+.themes {
+  margin-top:8px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:8px;
+}
+
+.themes button {
+  width:24px;
+  height:24px;
+  border-radius:50%;
+  border:2px solid #fff;
+  box-shadow:0 0 0 1px #c9bb9b;
+  cursor:pointer;
+  padding:0;
+}
+
+.themes button.on {
+  box-shadow:0 0 0 2px var(--ink);
+}
+
+.themes [data-theme="blue"] { background:#a8d8ff; }
+.themes [data-theme="green"] { background:#b8e6b0; }
+.themes [data-theme="orange"] { background:#ffd27a; }
+.themes [data-theme="pink"] { background:#ffc2d9; }
+
+/* ---------- 手機版 ---------- */
+
+@media (max-width:520px) {
+  .hero {
+    flex-direction:column;
+    text-align:center;
+  }
+
+  .polaroid {
+    width:170px;
+  }
+
+  .navbar {
+    gap:4px;
+  }
+
+  .nav-btn {
+    font-size:14px;
+    padding:8px 10px;
+  }
+}
